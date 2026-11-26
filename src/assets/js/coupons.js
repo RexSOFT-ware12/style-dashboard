@@ -158,6 +158,56 @@ async function saveSeason(e) {
   } catch (ex) { showAlert(ex.message); } finally { btn.disabled = false; }
 }
 
+// ----------------------------------------------------------- API plan sale
+const GROWTH_PRICE = 2900;
+const STARTER_PRICE = 80;
+const money = (n) => `$${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+
+function previewSale() {
+  const pct = Number($("salePercent").value);
+  if (!(pct >= 1 && pct <= 90)) { $("salePreview").textContent = "Enter a percent between 1 and 90."; return; }
+  const line = (name, price) => `${name}: ${money(price)} → ${money(Math.round(price * (100 - pct)) / 100)} first month, then ${money(price)}/mo`;
+  const parts = [];
+  if ($("saleGrowth").checked) parts.push(line("API Growth", GROWTH_PRICE));
+  if ($("saleStarter").checked) parts.push(line("API Starter", STARTER_PRICE));
+  $("salePreview").textContent = parts.join("  ·  ");
+}
+
+function paintSale(settings) {
+  $("saleActive").checked = !!settings.active;
+  $("salePercent").value = settings.percent;
+  $("saleLabel").value = settings.label || "Black Friday sale";
+  $("saleGrowth").checked = (settings.tiers || []).includes("growth");
+  $("saleStarter").checked = (settings.tiers || []).includes("starter");
+  $("saleEnds").value = dateInput(settings.endsAt);
+  const live = settings.active && (!settings.endsAt || new Date(settings.endsAt) > new Date());
+  const badge = $("saleLive");
+  badge.textContent = live ? `Live: ${settings.percent}% off` : "Off";
+  badge.className = `badge ${live ? "bg-success" : "bg-secondary"}`;
+  previewSale();
+}
+
+async function loadSale() {
+  try { paintSale((await api().storeGetApiSale()).settings); } catch (err) { showAlert(err.message); }
+}
+
+async function saveSale(e) {
+  e.preventDefault();
+  const btn = $("saleSave");
+  btn.disabled = true;
+  try {
+    const r = await api().storeSetApiSale({
+      active: $("saleActive").checked,
+      percent: Number($("salePercent").value),
+      label: $("saleLabel").value,
+      tiers: [$("saleGrowth").checked && "growth", $("saleStarter").checked && "starter"].filter(Boolean),
+      endsAt: $("saleEnds").value ? `${$("saleEnds").value}T23:59:59` : null,
+    });
+    paintSale(r.settings);
+    showAlert("API plan sale saved.", "success");
+  } catch (ex) { showAlert(ex.message); } finally { btn.disabled = false; }
+}
+
 // ----------------------------------------------------------- bundle tiers
 function renderTiers() {
   $("tierRows").innerHTML = tiers.length
@@ -197,6 +247,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("couponForm").addEventListener("submit", saveCoupon);
   $("cType").addEventListener("change", syncTypeLabel);
   $("seasonForm").addEventListener("submit", saveSeason);
+  $("saleForm").addEventListener("submit", saveSale);
+  ["salePercent", "saleGrowth", "saleStarter"].forEach((id) => $(id).addEventListener("input", previewSale));
   $("sMode").addEventListener("change", () => $("sNameWrap").classList.toggle("d-none", $("sMode").value !== "holiday"));
 
   $("couponRows").addEventListener("click", async (e) => {
@@ -230,5 +282,5 @@ document.addEventListener("DOMContentLoaded", async () => {
     } catch (ex) { showAlert(ex.message); }
   });
 
-  await Promise.all([loadCoupons(), loadTiers(), loadSeason()]);
+  await Promise.all([loadCoupons(), loadTiers(), loadSeason(), loadSale()]);
 });

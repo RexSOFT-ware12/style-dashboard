@@ -144,6 +144,27 @@
 
       <div class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center">
+          <h2 class="h6 mb-0">API plan sale</h2>
+          <span id="saleLive" class="badge bg-secondary">Loading…</span>
+        </div>
+        <form class="card-body" id="saleForm">
+          <p class="text-secondary small">Discounts the <strong>first month</strong> of a self-serve API plan on the Developers page. Customers pay the sale price once by card, then the normal plan price renews each month. Existing subscribers are not affected.</p>
+          <div class="row g-3" style="max-width:760px">
+            <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="saleActive"><label class="form-check-label" for="saleActive">Sale is on</label></div></div>
+            <div class="col-md-4"><label class="form-label" for="salePercent">Percent off (1–90)</label><input class="form-control" id="salePercent" type="number" min="1" max="90" step="1" value="30"></div>
+            <div class="col-md-8"><label class="form-label" for="saleLabel">Label</label><input class="form-control" id="saleLabel" maxlength="40" value="Black Friday sale"></div>
+            <div class="col-md-6"><label class="form-label d-block">Plans</label>
+              <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="saleGrowth" checked><label class="form-check-label" for="saleGrowth">API Growth</label></div>
+              <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="saleStarter"><label class="form-check-label" for="saleStarter">API Starter</label></div></div>
+            <div class="col-md-6"><label class="form-label" for="saleEnds">Ends after (optional)</label><input class="form-control" id="saleEnds" type="date"></div>
+          </div>
+          <div id="salePreview" class="small text-secondary mt-3"></div>
+          <button class="btn btn-primary btn-sm mt-3" id="saleSave" type="submit">Save sale</button>
+        </form>
+      </div>
+
+      <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
           <h2 class="h6 mb-0">Coupon codes</h2>
           <button class="btn btn-primary btn-sm" id="newCouponBtn" type="button"><i class="ti ti-plus"></i> New coupon</button>
         </div>
