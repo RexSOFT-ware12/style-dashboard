@@ -131,9 +131,9 @@
               <textarea class="form-control" id="mTo" rows="2" placeholder="name@example.com, another@example.com"></textarea>
               <div class="form-text">Separate with commas, spaces or new lines. Up to 100 at a time. Each person gets their own copy.</div></div>
             <div class="mb-3"><label class="form-label" for="mSubject">Subject</label><input class="form-control" id="mSubject" maxlength="200" required></div>
-            <div class="mb-3"><label class="form-label" for="mBody">Message</label>
+            <div class="mb-3"><div class="d-flex justify-content-between align-items-end"><label class="form-label" for="mBody">Message</label><button class="btn btn-link btn-sm p-0 mb-1" type="button" data-link-for="mBody"><i class="ti ti-link"></i> Insert link</button></div>
               <textarea class="form-control" id="mBody" rows="10" required placeholder="Write your message. A blank line starts a new paragraph."></textarea>
-              <div class="form-text" id="mHint">Replies go to your support mailbox.</div></div>
+              <div class="form-text" id="mHint">Replies go to your support mailbox.</div><div class="form-text">Web and email addresses you type become links automatically.</div></div>
             <div class="mb-3">
               <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="mBanner" checked><label class="form-check-label" for="mBanner">Add banner</label></div>
               <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="mSignature" checked><label class="form-check-label" for="mSignature">Add signature</label></div>
@@ -155,7 +155,7 @@
               <input class="form-control form-control-sm mb-2" id="bLink" placeholder="https://www.fabricnow.pro/shop">
               <label class="form-label small" for="bAlt">Banner description</label>
               <input class="form-control form-control-sm mb-3" id="bAlt" maxlength="120" placeholder="Black Friday, 30% off">
-              <label class="form-label small" for="sText">Signature</label>
+              <div class="d-flex justify-content-between align-items-end"><label class="form-label small mb-1" for="sText">Signature</label><button class="btn btn-link btn-sm p-0 mb-1" type="button" data-link-for="sText"><i class="ti ti-link"></i> Insert link</button></div>
               <textarea class="form-control form-control-sm mb-2" id="sText" rows="4" maxlength="1000" placeholder="Ama Mensah&#10;Customer Support, FabricNow&#10;support@fabricnow.pro | fabricnow.pro"></textarea>
               <label class="form-label small" for="sFile">Signature logo (optional)</label>
               <div id="sPreview" class="mb-2"></div>

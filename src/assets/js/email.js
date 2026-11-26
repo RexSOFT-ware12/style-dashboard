@@ -80,6 +80,24 @@ document.addEventListener("DOMContentLoaded", async () => {
     finally { btn.disabled = false; btn.textContent = "Test"; }
   });
 
+  // "Insert link": adds [label](url) at the cursor (or around the selected text).
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-link-for]");
+    if (!btn) return;
+    const box = $(btn.dataset.linkFor);
+    const selected = box.value.slice(box.selectionStart, box.selectionEnd);
+    const label = window.prompt("Text people will click (for example: Shop the sale)", selected || "");
+    if (!label) return;
+    let url = (window.prompt("Where should it go? (for example: https://www.fabricnow.pro/shop)", "https://") || "").trim();
+    if (/^[\w.+-]+@[\w-]+\.[\w.-]+$/.test(url)) url = `mailto:${url}`;
+    if (/^www\./i.test(url)) url = `https://${url}`;
+    if (!/^(https?:\/\/|mailto:)\S+$/i.test(url)) return showAlert("A link must start with https:// (or be an email address).");
+    const link = `[${label.replace(/[\[\]\n]/g, " ").trim()}](${url.replace(/[)\s]/g, "")})`;
+    const { selectionStart: a, selectionEnd: z } = box;
+    box.value = box.value.slice(0, a) + link + box.value.slice(z);
+    box.focus();
+    box.setSelectionRange(a + link.length, a + link.length);
+  });
   $("bFile").addEventListener("change", (e) => pickImage(e.target, "bannerUrl"));
   $("sFile").addEventListener("change", (e) => pickImage(e.target, "signatureImageUrl"));
   $("bClear").addEventListener("click", () => { brand.bannerUrl = ""; paintBrand(); });
