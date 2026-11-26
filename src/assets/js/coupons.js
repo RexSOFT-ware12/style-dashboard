@@ -119,6 +119,45 @@ async function saveCoupon(e) {
   }
 }
 
+// ----------------------------------------------------------- seasonal theme
+const LIVE_LABEL = { blackfriday: "Live: Black Friday", christmas: "Live: Christmas", holiday: "Live: Public holiday" };
+
+function paintSeason({ settings, live }) {
+  $("sMode").value = settings.mode;
+  $("sName").value = settings.holidayName || "";
+  $("sMessage").value = settings.message || "";
+  $("sCode").value = settings.code || "";
+  $("sEnds").value = dateInput(settings.endsAt);
+  $("sSnow").checked = settings.snow !== false;
+  $("sNameWrap").classList.toggle("d-none", settings.mode !== "holiday");
+  const badge = $("seasonLive");
+  badge.textContent = live.season ? LIVE_LABEL[live.season] : "Nothing showing";
+  badge.className = `badge ${live.season ? "bg-success" : "bg-secondary"}`;
+}
+
+async function loadSeason() {
+  try { paintSeason(await api().storeGetSeason()); } catch (err) { showAlert(err.message); }
+}
+
+async function saveSeason(e) {
+  e.preventDefault();
+  const btn = $("sSave");
+  btn.disabled = true;
+  try {
+    const r = await api().storeSetSeason({
+      mode: $("sMode").value,
+      holidayName: $("sName").value,
+      message: $("sMessage").value,
+      code: $("sCode").value,
+      snow: $("sSnow").checked,
+      // Run through the end of the chosen day.
+      endsAt: $("sEnds").value ? `${$("sEnds").value}T23:59:59` : null,
+    });
+    paintSeason(r);
+    showAlert("Theme saved. The store picks it up within a minute.", "success");
+  } catch (ex) { showAlert(ex.message); } finally { btn.disabled = false; }
+}
+
 // ----------------------------------------------------------- bundle tiers
 function renderTiers() {
   $("tierRows").innerHTML = tiers.length
@@ -157,6 +196,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("newCouponBtn").addEventListener("click", () => openForm(null));
   $("couponForm").addEventListener("submit", saveCoupon);
   $("cType").addEventListener("change", syncTypeLabel);
+  $("seasonForm").addEventListener("submit", saveSeason);
+  $("sMode").addEventListener("change", () => $("sNameWrap").classList.toggle("d-none", $("sMode").value !== "holiday"));
 
   $("couponRows").addEventListener("click", async (e) => {
     const edit = e.target.closest("[data-edit]");
@@ -189,5 +230,5 @@ document.addEventListener("DOMContentLoaded", async () => {
     } catch (ex) { showAlert(ex.message); }
   });
 
-  await Promise.all([loadCoupons(), loadTiers()]);
+  await Promise.all([loadCoupons(), loadTiers(), loadSeason()]);
 });

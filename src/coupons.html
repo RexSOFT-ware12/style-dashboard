@@ -108,9 +108,39 @@
     <div class="container-fluid">
       <div class="row mb-4"><div class="col-12">
         <h1 class="fs-3 mb-1">Coupons &amp; Bundles</h1>
-        <p class="text-secondary mb-0">Create discount codes and set the automatic "buy more, save more" bundle discounts shown at checkout.</p>
+        <p class="text-secondary mb-0">Turn on a seasonal theme, create discount codes, and set the automatic "buy more, save more" bundle discounts.</p>
       </div></div>
       <div id="adminAlert" class="alert d-none" role="alert"></div>
+
+      <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h2 class="h6 mb-0">Seasonal theme</h2>
+          <span id="seasonLive" class="badge bg-secondary">Loading…</span>
+        </div>
+        <form class="card-body" id="seasonForm">
+          <p class="text-secondary small">Shows a banner across the whole store (and falling snow on the home page if you want it). Pick a theme yourself, or leave it on Automatic to follow the calendar.</p>
+          <div class="row g-3" style="max-width:760px">
+            <div class="col-md-6"><label class="form-label" for="sMode">Theme</label>
+              <select class="form-select" id="sMode">
+                <option value="auto">Automatic (Black Friday 20–30 Nov, Christmas 1–26 Dec)</option>
+                <option value="off">Off</option>
+                <option value="blackfriday">Black Friday</option>
+                <option value="christmas">Christmas</option>
+                <option value="holiday">Public holiday</option>
+              </select></div>
+            <div class="col-md-6 d-none" id="sNameWrap"><label class="form-label" for="sName">Holiday name</label>
+              <input class="form-control" id="sName" maxlength="60" placeholder="Independence Day"></div>
+            <div class="col-12"><label class="form-label" for="sMessage">Banner message (optional)</label>
+              <input class="form-control" id="sMessage" maxlength="160" placeholder="Leave empty for the default wording"></div>
+            <div class="col-md-6"><label class="form-label" for="sCode">Coupon code to show (optional)</label>
+              <input class="form-control text-uppercase" id="sCode" maxlength="40" placeholder="BLACKFRIDAY"><div class="form-text">Create the coupon below first.</div></div>
+            <div class="col-md-6"><label class="form-label" for="sEnds">Switch off automatically after (optional)</label>
+              <input class="form-control" id="sEnds" type="date"></div>
+            <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="sSnow" checked><label class="form-check-label" for="sSnow">Falling snow on the home page (Christmas and public holiday)</label></div></div>
+          </div>
+          <button class="btn btn-primary btn-sm mt-3" id="sSave" type="submit">Save theme</button>
+        </form>
+      </div>
 
       <div class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center">
