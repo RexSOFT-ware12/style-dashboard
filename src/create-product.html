@@ -90,6 +90,9 @@
       <li class="admin-only" hidden><a class="nav-link" href="users.html"><i class="ti ti-users"></i><span class="nav-text">Users &amp; Companies</span></a></li>
       <li class="admin-only" hidden><a class="nav-link" href="pattern-requests.html"><i class="ti ti-scissors"></i><span class="nav-text">Pattern Requests</span></a></li>
       <li class="admin-only" hidden><a class="nav-link" href="provider-keys.html"><i class="ti ti-key"></i><span class="nav-text">AI &amp; API Keys</span></a></li>
+      <li class="px-4 pt-4 pb-2 admin-only" hidden><small class="nav-text">Store</small></li>
+      <li class="admin-only" hidden><a class="nav-link" href="coupons.html"><i class="ti ti-discount-2"></i><span class="nav-text">Coupons &amp; Bundles</span></a></li>
+      <li class="admin-only" hidden><a class="nav-link" href="community.html"><i class="ti ti-messages"></i><span class="nav-text">Community</span></a></li>
 
       <li class="px-4 pt-4 pb-2"><small class="nav-text">Account</small></li>
       <li id="sidebarLoginItem"><a class="nav-link" href="signin.html"><i class="ti ti-login"></i><span class="nav-text">Log in</span></a>
@@ -135,6 +138,9 @@
                   <div class="col-md-6 mb-3">
                     <label for="productPrice" class="form-label">Price</label>
                     <input type="number" class="form-control" id="productPrice" placeholder="0.00" step="0.01" required>
+                    <label for="productCompareAt" class="form-label mt-2">Original price <span class="text-secondary fw-normal">(optional, for sales)</span></label>
+                    <input type="number" class="form-control" id="productCompareAt" placeholder="Leave empty if not on sale" step="0.01" min="0">
+                    <div class="form-text">Set this higher than Price to show a strikethrough price and an "On Sale" badge. Clear it to end the sale.</div>
                   </div>
                   <div class="col-md-6 mb-3">
                     <label for="productCategory" class="form-label">Category</label>

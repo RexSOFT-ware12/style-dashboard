@@ -1,0 +1,193 @@
+import { Modal } from "bootstrap";
+import { esc, fmtDate, showAlert, requireAdminPage } from "./admin-common.js";
+
+const api = () => window.FabricNowAPI;
+let modal;
+let coupons = [];
+let editingId = null;
+let tiers = [];
+
+const $ = (id) => document.getElementById(id);
+const dateInput = (d) => (d ? new Date(d).toISOString().slice(0, 10) : "");
+
+function discountLabel(c) {
+  return c.type === "percent" ? `${c.value}% off` : `$${Number(c.value).toFixed(2)} off`;
+}
+
+function statusBadge(c) {
+  const now = Date.now();
+  if (!c.active) return '<span class="badge bg-secondary">Inactive</span>';
+  if (c.expiresAt && new Date(c.expiresAt).getTime() < now) return '<span class="badge bg-warning-subtle text-warning-emphasis">Expired</span>';
+  if (c.startsAt && new Date(c.startsAt).getTime() > now) return '<span class="badge bg-info-subtle text-info-emphasis">Scheduled</span>';
+  if (c.maxUses && c.usedCount >= c.maxUses) return '<span class="badge bg-warning-subtle text-warning-emphasis">Used up</span>';
+  return '<span class="badge bg-success">Live</span>';
+}
+
+function rules(c) {
+  const bits = [];
+  if (c.minSubtotal > 0) bits.push(`min $${Number(c.minSubtotal).toFixed(2)}`);
+  if (c.firstOrderOnly) bits.push("first order");
+  if (c.perUserLimit > 0) bits.push(`${c.perUserLimit}× per customer`);
+  if (c.source && c.source !== "admin") bits.push(`auto: ${c.source}`);
+  if (c.email) bits.push(esc(c.email));
+  return bits.length ? bits.join(" · ") : '<span class="text-secondary">—</span>';
+}
+
+async function loadCoupons() {
+  const body = $("couponRows");
+  try {
+    const { data } = await api().storeListCoupons();
+    coupons = data;
+    if (!coupons.length) {
+      body.innerHTML = '<tr><td colspan="7" class="text-center text-secondary py-4">No coupons yet. Create your first one.</td></tr>';
+      return;
+    }
+    body.innerHTML = coupons.map((c) => `
+      <tr>
+        <td><code class="fw-semibold">${esc(c.code)}</code>${c.description ? `<div class="small text-secondary">${esc(c.description)}</div>` : ""}</td>
+        <td>${esc(discountLabel(c))}</td>
+        <td class="small">${rules(c)}</td>
+        <td>${c.usedCount}${c.maxUses ? ` / ${c.maxUses}` : ""}</td>
+        <td class="small">${c.startsAt ? fmtDate(c.startsAt) : "now"} → ${c.expiresAt ? fmtDate(c.expiresAt) : "no end"}</td>
+        <td>${statusBadge(c)}</td>
+        <td class="text-end text-nowrap">
+          <button class="btn btn-sm btn-light" data-edit="${esc(c.id)}">Edit</button>
+          ${c.active ? `<button class="btn btn-sm btn-outline-danger" data-off="${esc(c.id)}">Deactivate</button>` : ""}
+        </td>
+      </tr>`).join("");
+  } catch (err) {
+    body.innerHTML = `<tr><td colspan="7" class="text-danger py-3 text-center">${esc(err.message)}</td></tr>`;
+  }
+}
+
+function syncTypeLabel() {
+  const pct = $("cType").value === "percent";
+  $("cValueLabel").textContent = pct ? "Percent (1–90)" : "Amount off ($)";
+  $("cValue").max = pct ? "90" : "";
+}
+
+function openForm(c) {
+  editingId = c ? c.id : null;
+  $("couponTitle").textContent = c ? `Edit ${c.code}` : "New coupon";
+  $("couponError").classList.add("d-none");
+  $("cCode").value = c ? c.code : "";
+  $("cCode").disabled = !!c;
+  $("cType").value = c ? c.type : "percent";
+  $("cValue").value = c ? c.value : "";
+  $("cMin").value = c && c.minSubtotal ? c.minSubtotal : "";
+  $("cMax").value = c && c.maxUses ? c.maxUses : "";
+  $("cPer").value = c ? (c.perUserLimit || "") : "1";
+  $("cStart").value = c ? dateInput(c.startsAt) : "";
+  $("cEnd").value = c ? dateInput(c.expiresAt) : "";
+  $("cDesc").value = c ? c.description || "" : "";
+  $("cFirst").checked = c ? !!c.firstOrderOnly : false;
+  $("cActive").checked = c ? !!c.active : true;
+  syncTypeLabel();
+  modal.show();
+}
+
+async function saveCoupon(e) {
+  e.preventDefault();
+  const btn = $("couponSave");
+  const err = $("couponError");
+  err.classList.add("d-none");
+  const payload = {
+    type: $("cType").value,
+    value: Number($("cValue").value),
+    minSubtotal: Number($("cMin").value) || 0,
+    maxUses: $("cMax").value ? Number($("cMax").value) : null,
+    perUserLimit: Number($("cPer").value) || 0,
+    startsAt: $("cStart").value || null,
+    // Expire at the end of the chosen day, not its start.
+    expiresAt: $("cEnd").value ? `${$("cEnd").value}T23:59:59` : null,
+    description: $("cDesc").value.trim(),
+    firstOrderOnly: $("cFirst").checked,
+    active: $("cActive").checked,
+  };
+  btn.disabled = true;
+  try {
+    if (editingId) await api().storeUpdateCoupon(editingId, payload);
+    else await api().storeCreateCoupon({ ...payload, code: $("cCode").value });
+    modal.hide();
+    showAlert(editingId ? "Coupon saved." : "Coupon created.", "success");
+    await loadCoupons();
+  } catch (ex) {
+    err.textContent = ex.message;
+    err.classList.remove("d-none");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ----------------------------------------------------------- bundle tiers
+function renderTiers() {
+  $("tierRows").innerHTML = tiers.length
+    ? tiers.map((t, i) => `
+      <div class="input-group">
+        <span class="input-group-text">Buy</span>
+        <input class="form-control" type="number" min="2" step="1" data-tier-items="${i}" value="${esc(t.minItems)}">
+        <span class="input-group-text">or more, save</span>
+        <input class="form-control" type="number" min="1" max="60" step="1" data-tier-pct="${i}" value="${esc(t.percent)}">
+        <span class="input-group-text">%</span>
+        <button class="btn btn-outline-danger" type="button" data-tier-del="${i}" aria-label="Remove tier"><i class="ti ti-trash"></i></button>
+      </div>`).join("")
+    : '<div class="text-secondary small">No bundle discounts. Customers only get coupon discounts.</div>';
+  $("addTierBtn").disabled = tiers.length >= 6;
+}
+
+function readTiers() {
+  return [...document.querySelectorAll("[data-tier-items]")].map((el) => ({
+    minItems: Number(el.value),
+    percent: Number(document.querySelector(`[data-tier-pct="${el.dataset.tierItems}"]`).value),
+  }));
+}
+
+async function loadTiers() {
+  try {
+    tiers = (await api().storeGetVolumeTiers()).tiers || [];
+  } catch (err) {
+    showAlert(err.message);
+  }
+  renderTiers();
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  if (!(await requireAdminPage("coupons.html"))) return;
+  modal = new Modal($("couponModal"));
+  $("newCouponBtn").addEventListener("click", () => openForm(null));
+  $("couponForm").addEventListener("submit", saveCoupon);
+  $("cType").addEventListener("change", syncTypeLabel);
+
+  $("couponRows").addEventListener("click", async (e) => {
+    const edit = e.target.closest("[data-edit]");
+    if (edit) return openForm(coupons.find((c) => c.id === edit.dataset.edit));
+    const off = e.target.closest("[data-off]");
+    if (off && confirm("Deactivate this coupon? Customers can no longer use it (you can re-enable it by editing).")) {
+      try { await api().storeDeactivateCoupon(off.dataset.off); await loadCoupons(); } catch (ex) { showAlert(ex.message); }
+    }
+  });
+
+  $("tierRows").addEventListener("click", (e) => {
+    const del = e.target.closest("[data-tier-del]");
+    if (!del) return;
+    tiers = readTiers();
+    tiers.splice(Number(del.dataset.tierDel), 1);
+    renderTiers();
+  });
+  $("addTierBtn").addEventListener("click", () => {
+    tiers = readTiers();
+    const last = tiers[tiers.length - 1];
+    tiers.push({ minItems: last ? last.minItems + 1 : 2, percent: last ? last.percent + 5 : 5 });
+    renderTiers();
+  });
+  $("saveTiersBtn").addEventListener("click", async () => {
+    try {
+      const r = await api().storeSetVolumeTiers(readTiers());
+      tiers = r.tiers || tiers;
+      renderTiers();
+      showAlert("Bundle discounts saved.", "success");
+    } catch (ex) { showAlert(ex.message); }
+  });
+
+  await Promise.all([loadCoupons(), loadTiers()]);
+});

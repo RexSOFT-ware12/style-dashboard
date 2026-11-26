@@ -189,6 +189,21 @@ const FabricNowAPI = {
   adminTestProviderKey: (name, value) => apiRequest(`/admin/provider-keys/${encodeURIComponent(name)}/test`, { method: "POST", body: { value } }),
   adminAudit: (limit = 30) => apiRequest(`/admin/audit?limit=${limit}`),
 
+  // Store: coupons, bundle discounts, testimonials, fabric requests, email list
+  storeListCoupons: () => apiRequest("/admin/store/coupons"),
+  storeCreateCoupon: (body) => apiRequest("/admin/store/coupons", { method: "POST", body }),
+  storeUpdateCoupon: (id, body) => apiRequest(`/admin/store/coupons/${id}`, { method: "PUT", body }),
+  storeDeactivateCoupon: (id) => apiRequest(`/admin/store/coupons/${id}`, { method: "DELETE" }),
+  storeGetVolumeTiers: () => apiRequest("/admin/store/volume-tiers"),
+  storeSetVolumeTiers: (tiers) => apiRequest("/admin/store/volume-tiers", { method: "PUT", body: { tiers } }),
+  storeListTestimonials: (status = "pending") => apiRequest(`/admin/store/testimonials?status=${encodeURIComponent(status)}`),
+  storeUpdateTestimonial: (id, body) => apiRequest(`/admin/store/testimonials/${id}`, { method: "PUT", body }),
+  storeDeleteTestimonial: (id) => apiRequest(`/admin/store/testimonials/${id}`, { method: "DELETE" }),
+  storeListFabricRequests: (status = "") => apiRequest(`/admin/store/fabric-requests${status ? `?status=${encodeURIComponent(status)}` : ""}`),
+  storeUpdateFabricRequest: (id, body) => apiRequest(`/admin/store/fabric-requests/${id}`, { method: "PUT", body }),
+  storeSubscribers: () => apiRequest("/admin/store/subscribers"),
+  storeNotifySubscribers: (body) => apiRequest("/admin/store/subscribers/notify", { method: "POST", body }),
+
   // Local session helpers
   authToken,
   setAuthToken,

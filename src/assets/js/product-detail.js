@@ -38,7 +38,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("detailImage").src = product.image || "./assets/images/product-1.png";
     document.getElementById("detailName").textContent = product.name;
     document.getElementById("detailSku").textContent = product.sku ? `SKU: ${product.sku}` : "";
-    document.getElementById("detailPrice").textContent = formatPrice(product.price);
+    document.getElementById("detailPrice").textContent = product.compareAtPrice > product.price
+      ? `${formatPrice(product.price)} (was ${formatPrice(product.compareAtPrice)})`
+      : formatPrice(product.price);
     document.getElementById("detailCategory").textContent = product.category || "—";
     document.getElementById("detailBrand").textContent = product.brand || "—";
     document.getElementById("detailStyle").textContent = product.style || "—";

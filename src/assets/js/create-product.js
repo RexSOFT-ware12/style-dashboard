@@ -67,6 +67,7 @@ function fillFormFromProduct(product) {
   document.getElementById("productName").value = product.name || "";
   document.getElementById("productSKU").value = product.sku || "";
   document.getElementById("productPrice").value = product.price ?? "";
+  document.getElementById("productCompareAt").value = product.compareAtPrice ?? "";
   document.getElementById("productCategory").value = product.category || "";
   document.getElementById("productBrand").value = product.brand || "FabricNow";
   document.getElementById("productStyle").value = product.style || "";
@@ -206,6 +207,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       name: document.getElementById("productName").value.trim(),
       sku: document.getElementById("productSKU").value.trim(),
       price: document.getElementById("productPrice").value,
+      compareAtPrice: document.getElementById("productCompareAt").value,
       category: document.getElementById("productCategory").value,
       brand: document.getElementById("productBrand").value.trim() || "FabricNow",
       style: document.getElementById("productStyle").value,
