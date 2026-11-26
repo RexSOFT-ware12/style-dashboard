@@ -134,11 +134,35 @@
             <div class="mb-3"><label class="form-label" for="mBody">Message</label>
               <textarea class="form-control" id="mBody" rows="10" required placeholder="Write your message. A blank line starts a new paragraph."></textarea>
               <div class="form-text" id="mHint">Replies go to your support mailbox.</div></div>
+            <div class="mb-3">
+              <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="mBanner" checked><label class="form-check-label" for="mBanner">Add banner</label></div>
+              <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="mSignature" checked><label class="form-check-label" for="mSignature">Add signature</label></div>
+              <div class="form-text">Set up your banner and signature in the box on the right.</div>
+            </div>
             <button class="btn btn-primary" id="mSend" type="submit"><i class="ti ti-send"></i> Send email</button>
           </form></div>
         </div>
 
         <div class="col-lg-4">
+          <div class="card mb-3"><div class="card-header"><h2 class="h6 mb-0">Banner &amp; signature</h2></div>
+            <form class="card-body" id="brandForm">
+              <label class="form-label small" for="bFile">Banner image (top of every email)</label>
+              <div id="bPreview" class="mb-2"></div>
+              <input class="form-control form-control-sm mb-1" id="bFile" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+              <div class="form-text mb-2">Best size 1120 × 400 px, under 3 MB.</div>
+              <button class="btn btn-link btn-sm p-0 mb-2" id="bClear" type="button">Remove banner</button>
+              <label class="form-label small" for="bLink">Banner link (optional)</label>
+              <input class="form-control form-control-sm mb-2" id="bLink" placeholder="https://www.fabricnow.pro/shop">
+              <label class="form-label small" for="bAlt">Banner description</label>
+              <input class="form-control form-control-sm mb-3" id="bAlt" maxlength="120" placeholder="Black Friday, 30% off">
+              <label class="form-label small" for="sText">Signature</label>
+              <textarea class="form-control form-control-sm mb-2" id="sText" rows="4" maxlength="1000" placeholder="Ama Mensah&#10;Customer Support, FabricNow&#10;support@fabricnow.pro | fabricnow.pro"></textarea>
+              <label class="form-label small" for="sFile">Signature logo (optional)</label>
+              <div id="sPreview" class="mb-2"></div>
+              <input class="form-control form-control-sm mb-1" id="sFile" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+              <button class="btn btn-link btn-sm p-0 mb-3" id="sClear" type="button">Remove logo</button>
+              <div><button class="btn btn-primary btn-sm" id="bSave" type="submit">Save banner &amp; signature</button></div>
+            </form></div>
           <div class="card mb-3"><div class="card-header"><h2 class="h6 mb-0">Sending from</h2></div>
             <div class="card-body">
               <div class="fw-medium" id="fromAddr">–</div>

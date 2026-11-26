@@ -191,7 +191,14 @@ const FabricNowAPI = {
 
   // Store: coupons, bundle discounts, testimonials, fabric requests, email list
   storeEmailStatus: () => apiRequest("/admin/store/email/status"),
-  storeEmailTest: (to) => apiRequest("/admin/store/email/test", { method: "POST", body: { to } }),
+  storeEmailBranding: () => apiRequest("/admin/store/email/branding"),
+  storeSetEmailBranding: (body) => apiRequest("/admin/store/email/branding", { method: "PUT", body }),
+  storeEmailUploadImage: (file) => {
+    const fd = new FormData();
+    fd.append("image", file);
+    return apiRequest("/admin/store/email/upload-image", { method: "POST", body: fd, isFormData: true });
+  },
+  storeEmailTest: (body) => apiRequest("/admin/store/email/test", { method: "POST", body }),
   storeEmailSend: (body) => apiRequest("/admin/store/email/send", { method: "POST", body }),
   storeGetApiSale: () => apiRequest("/admin/store/api-sale"),
   storeSetApiSale: (body) => apiRequest("/admin/store/api-sale", { method: "PUT", body }),

@@ -4,6 +4,35 @@ const api = () => window.FabricNowAPI;
 const $ = (id) => document.getElementById(id);
 const LABEL = { custom: "Specific addresses", subscribers: "All subscribers", new_drops: "New-drops list", sales: "Sales list", test: "Test" };
 let timer = null;
+const brand = { bannerUrl: "", signatureImageUrl: "" };
+
+function paintBrand() {
+  $("bPreview").innerHTML = brand.bannerUrl ? `<img src="${esc(brand.bannerUrl)}" alt="" class="img-fluid rounded border">` : '<div class="small text-secondary">No banner yet.</div>';
+  $("sPreview").innerHTML = brand.signatureImageUrl ? `<img src="${esc(brand.signatureImageUrl)}" alt="" style="max-width:140px" class="rounded border">` : "";
+  $("bClear").classList.toggle("d-none", !brand.bannerUrl);
+  $("sClear").classList.toggle("d-none", !brand.signatureImageUrl);
+}
+
+async function loadBrand() {
+  try {
+    const { branding } = await api().storeEmailBranding();
+    brand.bannerUrl = branding.bannerUrl; brand.signatureImageUrl = branding.signatureImageUrl;
+    $("bLink").value = branding.bannerLink; $("bAlt").value = branding.bannerAlt; $("sText").value = branding.signature;
+    paintBrand();
+  } catch (err) { showAlert(err.message); }
+}
+
+async function pickImage(input, key) {
+  const file = input.files[0];
+  if (!file) return;
+  try {
+    showAlert("Uploading image…", "info");
+    brand[key] = (await api().storeEmailUploadImage(file)).url;
+    paintBrand();
+    showAlert("Image uploaded. Press Save to keep it.", "success");
+  } catch (err) { showAlert(err.message); }
+  input.value = "";
+}
 
 function syncAudience() {
   const custom = $("mAudience").value === "custom";
@@ -45,9 +74,22 @@ document.addEventListener("DOMContentLoaded", async () => {
     const to = $("testTo").value.trim();
     if (!to) return showAlert("Enter an email address to send the test to.");
     const btn = $("testBtn"); btn.disabled = true; btn.textContent = "Sending…";
-    try { await api().storeEmailTest(to); showAlert(`Test email sent to ${to}. Check that inbox (and spam).`, "success"); }
+    try {
+      await api().storeEmailTest({ to, subject: $("mSubject").value, body: $("mBody").value, includeBanner: $("mBanner").checked, includeSignature: $("mSignature").checked }); showAlert(`Test email sent to ${to}. Check that inbox (and spam).`, "success"); }
     catch (err) { showAlert(err.message); }
     finally { btn.disabled = false; btn.textContent = "Test"; }
+  });
+
+  $("bFile").addEventListener("change", (e) => pickImage(e.target, "bannerUrl"));
+  $("sFile").addEventListener("change", (e) => pickImage(e.target, "signatureImageUrl"));
+  $("bClear").addEventListener("click", () => { brand.bannerUrl = ""; paintBrand(); });
+  $("sClear").addEventListener("click", () => { brand.signatureImageUrl = ""; paintBrand(); });
+  $("brandForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      await api().storeSetEmailBranding({ bannerUrl: brand.bannerUrl, bannerLink: $("bLink").value, bannerAlt: $("bAlt").value, signature: $("sText").value, signatureImageUrl: brand.signatureImageUrl });
+      showAlert("Banner and signature saved.", "success");
+    } catch (err) { showAlert(err.message); }
   });
 
   $("mailForm").addEventListener("submit", async (e) => {
@@ -57,7 +99,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!confirm(`Send "${$("mSubject").value.trim()}" to ${where}? This can't be undone.`)) return;
     const btn = $("mSend"); btn.disabled = true;
     try {
-      const r = await api().storeEmailSend({ audience, to: $("mTo").value, subject: $("mSubject").value, body: $("mBody").value });
+      const r = await api().storeEmailSend({ audience, to: $("mTo").value, subject: $("mSubject").value, body: $("mBody").value, includeBanner: $("mBanner").checked, includeSignature: $("mSignature").checked });
       showAlert(`Sending to ${r.queued} recipient${r.queued === 1 ? "" : "s"}. Progress shows under Recent sends.`, "success");
       $("mSubject").value = ""; $("mBody").value = ""; $("mTo").value = "";
       await refresh();
@@ -65,5 +107,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     finally { btn.disabled = false; }
   });
 
+  loadBrand();
   refresh();
 });
