@@ -190,6 +190,9 @@ const FabricNowAPI = {
   adminAudit: (limit = 30) => apiRequest(`/admin/audit?limit=${limit}`),
 
   // Store: coupons, bundle discounts, testimonials, fabric requests, email list
+  storeEmailStatus: () => apiRequest("/admin/store/email/status"),
+  storeEmailTest: (to) => apiRequest("/admin/store/email/test", { method: "POST", body: { to } }),
+  storeEmailSend: (body) => apiRequest("/admin/store/email/send", { method: "POST", body }),
   storeGetApiSale: () => apiRequest("/admin/store/api-sale"),
   storeSetApiSale: (body) => apiRequest("/admin/store/api-sale", { method: "PUT", body }),
   storeGetSeason: () => apiRequest("/admin/store/season"),
