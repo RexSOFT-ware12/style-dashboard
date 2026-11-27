@@ -145,7 +145,7 @@ function readBoards() {
   })).filter((b) => b.title || b.url);
 }
 
-function paintPinterest({ settings, maxBoards }) {
+function paintPinterest({ settings = {}, maxBoards } = {}) {
   pinMax = maxBoards || pinMax;
   $("pinProfile").value = settings.profileUrl || "";
   $("pinCode").value = settings.welcomeCode || "";

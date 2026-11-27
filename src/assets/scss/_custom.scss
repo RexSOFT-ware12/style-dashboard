@@ -151,3 +151,28 @@ body { background:var(--fn-canvas); color:var(--fn-ink); font-family:Inter, Popp
   #content.content { padding-top:5.5rem!important; }
   .sidebar .logo-area { min-height:64px; }
 }
+
+// Scrollable sidebar: the logo stays put and the menu scrolls when it is
+// taller than the screen (small laptops, phones, zoomed-in browsers).
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  .logo-area { flex-shrink: 0; }
+  > .nav {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: #d0d5dd transparent;
+    &::-webkit-scrollbar { width: 6px; }
+    &::-webkit-scrollbar-thumb { background: #d0d5dd; border-radius: 6px; }
+    &::-webkit-scrollbar-track { background: transparent; }
+  }
+}
