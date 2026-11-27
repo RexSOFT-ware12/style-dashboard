@@ -1,3 +1,4 @@
+import { initCloFields, readCloFields, resetCloFields, NEEDS_STYLE } from "./clo-fields.js";
 // Handles the "Add/Edit Product" form on create-product.html.
 // If the URL has ?id=<productId>, this loads that product and switches the
 // page into edit mode (PUT /api/products/:id) instead of create mode
@@ -173,6 +174,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
+  await initCloFields(existingProduct);
+
   if (isEditMode) {
     document.getElementById("pageTitle").textContent = "Edit Product";
     document.getElementById("pageSubtitle").textContent = "Update this product's details";
@@ -217,10 +220,15 @@ document.addEventListener("DOMContentLoaded", async () => {
       pinterestUrl: document.getElementById("productPinterestUrl").value.trim(),
     };
 
-    if (!fields.name || !fields.price || !fields.category || !fields.style || !fields.fabric) {
-      showAlert("Please fill in all required fields (name, price, category, style, fabric).");
+    const clo = readCloFields();
+    const needsStyle = NEEDS_STYLE.includes(clo.assetType);
+    if (!fields.name || !fields.price || !fields.category || (needsStyle && (!fields.style || !fields.fabric))) {
+      showAlert(needsStyle
+        ? "Please fill in all required fields (name, price, category, style, fabric)."
+        : "Please fill in all required fields (name, price, category).");
       return;
     }
+    Object.assign(fields, clo);
 
     // A digital file is only mandatory when creating a brand-new product —
     // in edit mode the existing one is kept unless a new .zip is chosen.
@@ -279,6 +287,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         await window.FabricNowAPI.createProduct(formData);
         showAlert("Product added successfully! It's now live on the storefront.", "success");
         form.reset();
+        resetCloFields();
       }
     } catch (err) {
       showAlert(err.message || "Something went wrong while saving the product.");

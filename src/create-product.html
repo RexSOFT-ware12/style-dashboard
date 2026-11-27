@@ -137,6 +137,29 @@
                 </div>
                 <div class="row">
                   <div class="col-md-6 mb-3">
+                    <label for="productAssetType" class="form-label">Product type</label>
+                    <select class="form-select" id="productAssetType">
+                      <option value="garment">Garment (.zprj)</option>
+                      <option value="fabric">Fabric (.zfab)</option>
+                      <option value="trim">Trim / hardware</option>
+                      <option value="pose">Pose / runway animation</option>
+                      <option value="render">Render preset</option>
+                      <option value="block">Starter block</option>
+                      <option value="addon">Add-on (tech pack or DXF)</option>
+                    </select>
+                    <div class="form-text">Decides which shop tab it appears under. Add-ons are hidden from the shop and sold on a garment's page.</div>
+                  </div>
+                  <div class="col-md-6 mb-3 d-none" id="addOnKindWrap">
+                    <label for="productAddOnKind" class="form-label">Add-on kind</label>
+                    <select class="form-select" id="productAddOnKind">
+                      <option value="techpack">Tech pack</option>
+                      <option value="dxf">DXF pattern (DXF-AAMA)</option>
+                    </select>
+                    <div class="form-text">Then open the garment and tick this add-on under "Add-ons offered".</div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-6 mb-3">
                     <label for="productPrice" class="form-label">Price</label>
                     <input type="number" class="form-control" id="productPrice" placeholder="0.00" step="0.01" required>
                     <label for="productCompareAt" class="form-label mt-2">Original price <span class="text-secondary fw-normal">(optional, for sales)</span></label>
@@ -170,6 +193,7 @@
                       <option value="">Loading styles…</option>
                     </select>
                     <div class="form-text">The garment's silhouette/design style. Displayed as a badge on the storefront product page.</div>
+                    <div class="form-text text-info d-none" id="styleFabricHint">Optional for this product type.</div>
                   </div>
                   <div class="col-md-4 mb-3">
                     <label for="productFabric" class="form-label">Fabric</label>
@@ -214,6 +238,31 @@
                   </div>
                   <div class="form-text d-none" id="digitalFileProgressText"></div>
                 </div>
+                <fieldset class="border rounded p-3 mb-3" id="garmentExtras">
+                  <legend class="float-none w-auto px-2 fs-6 mb-0">CLO3D details <span class="text-secondary fw-normal small">(all optional)</span></legend>
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <label for="productClosetUrl" class="form-label">CLO-SET 3D preview link</label>
+                      <input type="url" class="form-control" id="productClosetUrl" placeholder="https://style.clo-set.com/…">
+                      <div class="form-text">Shows a "View in 3D on CLO-SET" button. Share the style from CLO-SET and paste its link.</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label for="productGradedSizes" class="form-label">Graded sizes</label>
+                      <input type="text" class="form-control" id="productGradedSizes" placeholder="XS, S, M, L, XL">
+                      <div class="form-text">Sizes graded inside the project, separated by commas.</div>
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label d-block">Colourways included</label>
+                    <div id="colorwayRows" class="vstack gap-2"></div>
+                    <button type="button" class="btn btn-outline-secondary btn-sm mt-2" id="addColorway"><i class="ti ti-plus"></i> Add colourway</button>
+                  </div>
+                  <div>
+                    <label class="form-label d-block">Add-ons offered (tech pack, DXF)</label>
+                    <div id="addOnChoices" class="vstack gap-1"><div class="text-secondary small">Loading…</div></div>
+                    <div class="form-text">Shoppers can tick these on the product page to add them to their cart.</div>
+                  </div>
+                </fieldset>
                 <div class="mb-3">
                   <label for="productDescription" class="form-label">Description</label>
                   <textarea class="form-control" id="productDescription" rows="4"
