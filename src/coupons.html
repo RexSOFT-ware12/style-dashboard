@@ -109,7 +109,7 @@
     <div class="container-fluid">
       <div class="row mb-4"><div class="col-12">
         <h1 class="fs-3 mb-1">Coupons &amp; Bundles</h1>
-        <p class="text-secondary mb-0">Turn on a seasonal theme, create discount codes, and set the automatic "buy more, save more" bundle discounts.</p>
+        <p class="text-secondary mb-0">Turn on a seasonal theme, connect Pinterest, create discount codes, and set the automatic "buy more, save more" bundle discounts.</p>
       </div></div>
       <div id="adminAlert" class="alert d-none" role="alert"></div>
 
@@ -161,6 +161,50 @@
           </div>
           <div id="salePreview" class="small text-secondary mt-3"></div>
           <button class="btn btn-primary btn-sm mt-3" id="saleSave" type="submit">Save sale</button>
+        </form>
+      </div>
+
+      <div class="card mb-4" id="pinterest">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h2 class="h6 mb-0"><i class="ti ti-brand-pinterest" style="color:#E60023"></i> Pinterest</h2>
+          <span id="pinLive" class="badge bg-secondary">Loading…</span>
+        </div>
+        <form class="card-body" id="pinForm">
+          <p class="text-secondary small">Connects the store to your Pinterest account: the follow button, the boards on the <strong>Inspiration</strong> page, sales tracking and the welcome code for people who arrive from a pin. Every field is optional; anything left empty is simply hidden on the store.</p>
+          <div class="row g-3" style="max-width:760px">
+            <div class="col-12"><label class="form-label" for="pinProfile">Pinterest profile link</label>
+              <input class="form-control" id="pinProfile" maxlength="300" placeholder="https://www.pinterest.com/yourname/"><div class="form-text">Shows "Follow us on Pinterest" in the footer and on the Inspiration page.</div></div>
+
+            <div class="col-12">
+              <label class="form-label d-block">Boards on the Inspiration page</label>
+              <div class="form-text mb-2">Paste a board link. "Style" is optional: if it matches a product style (e.g. Streetwear), products of that style show under the board.</div>
+              <div id="pinBoards" class="vstack gap-2"></div>
+              <button class="btn btn-outline-secondary btn-sm mt-2" type="button" id="pinAddBoard"><i class="ti ti-plus"></i> Add board</button>
+            </div>
+
+            <div class="col-md-6"><label class="form-label" for="pinCode">Welcome code for visitors from Pinterest</label>
+              <input class="form-control text-uppercase" id="pinCode" maxlength="40" placeholder="PIN10"><div class="form-text">Create the coupon below first. The banner only shows it while the coupon is live.</div></div>
+            <div class="col-md-6"><label class="form-label" for="pinMessage">Welcome message (optional)</label>
+              <input class="form-control" id="pinMessage" maxlength="160" placeholder="Found us on Pinterest? Here's 10% off."></div>
+
+            <div class="col-md-6"><label class="form-label" for="pinTag">Pinterest Tag ID</label>
+              <input class="form-control" id="pinTag" maxlength="20" inputmode="numeric" placeholder="2612345678901"><div class="form-text">Pinterest Business → Ads → Conversions → Pinterest Tag. Only loads for visitors who accept cookies.</div></div>
+            <div class="col-md-6"><label class="form-label" for="pinVerify">Website claim code</label>
+              <input class="form-control" id="pinVerify" maxlength="200" placeholder='Paste the whole &lt;meta name="p:domain_verify" …&gt; tag'><div class="form-text">Pinterest → Settings → Claimed accounts → Claim website → "Add HTML tag".</div></div>
+
+            <div class="col-12">
+              <div class="border rounded p-3 small bg-body-tertiary">
+                <div class="fw-semibold mb-1">Shoppable pins (catalog)</div>
+                In Pinterest Business → Catalogs → Create catalog → Data source, paste this feed link:
+                <div class="input-group input-group-sm mt-2" style="max-width:520px">
+                  <input class="form-control font-monospace" id="pinFeed" readonly value="https://www.fabricnow.pro/feeds/pinterest.xml">
+                  <button class="btn btn-outline-secondary" type="button" id="pinFeedCopy">Copy</button>
+                </div>
+                <div class="mt-2">Rich Pins: in Pinterest's Rich Pins validator, check any product link once, e.g. a link from your Shop page.</div>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-sm mt-3" id="pinSave" type="submit">Save Pinterest settings</button>
         </form>
       </div>
 

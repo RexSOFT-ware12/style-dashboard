@@ -119,6 +119,71 @@ async function saveCoupon(e) {
   }
 }
 
+// ----------------------------------------------------------- Pinterest
+let pinMax = 12;
+
+function boardRow(b = {}) {
+  const row = document.createElement("div");
+  row.className = "row g-2 align-items-center";
+  row.dataset.board = "1";
+  row.innerHTML = `
+    <div class="col-sm-3"><input class="form-control form-control-sm" data-f="title" maxlength="60" placeholder="Board name" aria-label="Board name"></div>
+    <div class="col-sm-6"><input class="form-control form-control-sm" data-f="url" maxlength="300" placeholder="https://www.pinterest.com/you/streetwear/" aria-label="Board link"></div>
+    <div class="col-sm-2"><input class="form-control form-control-sm" data-f="style" maxlength="40" placeholder="Style" aria-label="Product style"></div>
+    <div class="col-sm-1 text-end"><button class="btn btn-sm btn-outline-danger" type="button" data-board-del aria-label="Remove board"><i class="ti ti-trash"></i></button></div>`;
+  row.querySelector('[data-f="title"]').value = b.title || "";
+  row.querySelector('[data-f="url"]').value = b.url || "";
+  row.querySelector('[data-f="style"]').value = b.style || "";
+  return row;
+}
+
+function readBoards() {
+  return [...$("pinBoards").querySelectorAll("[data-board]")].map((r) => ({
+    title: r.querySelector('[data-f="title"]').value.trim(),
+    url: r.querySelector('[data-f="url"]').value.trim(),
+    style: r.querySelector('[data-f="style"]').value.trim(),
+  })).filter((b) => b.title || b.url);
+}
+
+function paintPinterest({ settings, maxBoards }) {
+  pinMax = maxBoards || pinMax;
+  $("pinProfile").value = settings.profileUrl || "";
+  $("pinCode").value = settings.welcomeCode || "";
+  $("pinMessage").value = settings.welcomeMessage || "";
+  $("pinTag").value = settings.tagId || "";
+  $("pinVerify").value = settings.domainVerify || "";
+  const list = $("pinBoards");
+  list.innerHTML = "";
+  (settings.boards || []).forEach((b) => list.appendChild(boardRow(b)));
+  if (!settings.boards?.length) list.appendChild(boardRow());
+  const on = [settings.profileUrl && "profile", settings.boards?.length && `${settings.boards.length} board${settings.boards.length > 1 ? "s" : ""}`, settings.tagId && "tag", settings.domainVerify && "claimed"].filter(Boolean);
+  const badge = $("pinLive");
+  badge.textContent = on.length ? `Connected: ${on.join(", ")}` : "Not set up";
+  badge.className = `badge ${on.length ? "bg-success" : "bg-secondary"}`;
+}
+
+async function loadPinterest() {
+  try { paintPinterest(await api().storeGetPinterest()); } catch (err) { showAlert(err.message); }
+}
+
+async function savePinterest(e) {
+  e.preventDefault();
+  const btn = $("pinSave");
+  btn.disabled = true;
+  try {
+    const r = await api().storeSetPinterest({
+      profileUrl: $("pinProfile").value.trim(),
+      boards: readBoards(),
+      welcomeCode: $("pinCode").value.trim(),
+      welcomeMessage: $("pinMessage").value.trim(),
+      tagId: $("pinTag").value.trim(),
+      domainVerify: $("pinVerify").value.trim(),
+    });
+    paintPinterest(r);
+    showAlert("Pinterest settings saved. The store picks them up within a minute.", "success");
+  } catch (ex) { showAlert(ex.message); } finally { btn.disabled = false; }
+}
+
 // ----------------------------------------------------------- seasonal theme
 const LIVE_LABEL = { blackfriday: "Live: Black Friday", christmas: "Live: Christmas", holiday: "Live: Public holiday" };
 
@@ -247,6 +312,19 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("couponForm").addEventListener("submit", saveCoupon);
   $("cType").addEventListener("change", syncTypeLabel);
   $("seasonForm").addEventListener("submit", saveSeason);
+  $("pinForm").addEventListener("submit", savePinterest);
+  $("pinAddBoard").addEventListener("click", () => {
+    if ($("pinBoards").querySelectorAll("[data-board]").length >= pinMax) return showAlert(`Up to ${pinMax} boards.`);
+    $("pinBoards").appendChild(boardRow());
+  });
+  $("pinBoards").addEventListener("click", (e) => {
+    const del = e.target.closest("[data-board-del]");
+    if (del) del.closest("[data-board]").remove();
+  });
+  $("pinFeedCopy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("pinFeed").value); $("pinFeedCopy").textContent = "Copied"; setTimeout(() => ($("pinFeedCopy").textContent = "Copy"), 1500); }
+    catch { $("pinFeed").select(); }
+  });
   $("saleForm").addEventListener("submit", saveSale);
   ["salePercent", "saleGrowth", "saleStarter"].forEach((id) => $(id).addEventListener("input", previewSale));
   $("sMode").addEventListener("change", () => $("sNameWrap").classList.toggle("d-none", $("sMode").value !== "holiday"));
@@ -282,5 +360,5 @@ document.addEventListener("DOMContentLoaded", async () => {
     } catch (ex) { showAlert(ex.message); }
   });
 
-  await Promise.all([loadCoupons(), loadTiers(), loadSeason(), loadSale()]);
+  await Promise.all([loadCoupons(), loadTiers(), loadSeason(), loadSale(), loadPinterest()]);
 });
