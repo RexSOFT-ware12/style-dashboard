@@ -115,6 +115,7 @@
 
       <ul class="nav nav-tabs mb-3" id="commTabs">
         <li class="nav-item"><button class="nav-link active" type="button" data-tab="testimonials">Testimonials</button></li>
+        <li class="nav-item"><button class="nav-link" type="button" data-tab="reviews">Product reviews</button></li>
         <li class="nav-item"><button class="nav-link" type="button" data-tab="requests">Fabric requests</button></li>
         <li class="nav-item"><button class="nav-link" type="button" data-tab="email">Email list</button></li>
       </ul>
@@ -123,6 +124,13 @@
         <div class="mb-3"><select id="tStatus" class="form-select" style="max-width:200px">
           <option value="pending">Pending review</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div>
         <div id="tList" class="d-grid gap-3"></div>
+      </div>
+
+      <div id="paneReviews" class="d-none">
+        <p class="text-secondary small">Reviews from customers who bought the product. Only approved reviews appear on the product page and count toward its star rating.</p>
+        <div class="mb-3"><select id="vStatus" class="form-select" style="max-width:200px">
+          <option value="pending">Pending review</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div>
+        <div id="vList" class="d-grid gap-3"></div>
       </div>
 
       <div id="paneRequests" class="d-none">

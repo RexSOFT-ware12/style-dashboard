@@ -33,6 +33,31 @@ async function loadTestimonials() {
   } catch (err) { list.innerHTML = `<div class="text-danger">${esc(err.message)}</div>`; }
 }
 
+// ---------------------------------------------------------- product reviews
+async function loadReviews() {
+  const list = $("vList");
+  list.innerHTML = '<div class="text-secondary">Loading…</div>';
+  try {
+    const status = $("vStatus").value;
+    const rows = (await api().storeListReviews(status)).data;
+    if (!rows.length) { list.innerHTML = `<div class="text-secondary">No ${status} reviews.</div>`; return; }
+    list.innerHTML = rows.map((r) => `
+      <div class="card" data-pid="${esc(r.productId)}" data-rid="${esc(r.id)}"><div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+          <div><span class="fw-semibold">${esc(r.reviewerName)}</span> <span class="badge bg-success-subtle text-success-emphasis">Verified buyer</span>
+            <div class="small text-secondary">on <strong>${esc(r.productName)}</strong> · ${fmtDate(r.createdAt)}</div></div>
+          <div class="text-warning" aria-label="${r.rating} of 5">${stars(r.rating)}</div>
+        </div>
+        <p class="mb-3" style="white-space:pre-wrap">${esc(r.comment)}</p>
+        <div class="d-flex flex-wrap gap-2">
+          ${r.status !== "approved" ? '<button class="btn btn-sm btn-success" data-rv="approved">Approve</button>' : '<button class="btn btn-sm btn-outline-secondary" data-rv="pending">Unpublish</button>'}
+          ${r.status !== "rejected" ? '<button class="btn btn-sm btn-outline-secondary" data-rv="rejected">Reject</button>' : ""}
+          <button class="btn btn-sm btn-outline-danger ms-auto" data-rv-del>Delete</button>
+        </div>
+      </div></div>`).join("");
+  } catch (err) { list.innerHTML = `<div class="text-danger">${esc(err.message)}</div>`; }
+}
+
 // -------------------------------------------------------- fabric requests
 async function loadRequests() {
   const list = $("rList");
@@ -83,7 +108,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.querySelectorAll("#commTabs .nav-link").forEach((b) => b.classList.toggle("active", b === t));
     const k = t.dataset.tab;
     $("paneTestimonials").classList.toggle("d-none", k !== "testimonials");
+    $("paneReviews").classList.toggle("d-none", k !== "reviews");
     $("paneRequests").classList.toggle("d-none", k !== "requests");
+    if (k === "reviews") loadReviews();
     $("paneEmail").classList.toggle("d-none", k !== "email");
     if (k === "requests") loadRequests();
     if (k === "email") loadEmail();
@@ -105,6 +132,24 @@ document.addEventListener("DOMContentLoaded", async () => {
       } else if (e.target.closest("[data-del]") && confirm("Delete this testimonial permanently?")) {
         await api().storeDeleteTestimonial(id);
         await loadTestimonials();
+      }
+    } catch (ex) { showAlert(ex.message); }
+  });
+
+  $("vStatus").addEventListener("change", loadReviews);
+  $("vList").addEventListener("click", async (e) => {
+    const card = e.target.closest("[data-rid]");
+    if (!card) return;
+    const { pid, rid } = card.dataset;
+    try {
+      const set = e.target.closest("[data-rv]");
+      if (set) {
+        await api().storeUpdateReview(pid, rid, { status: set.dataset.rv });
+        showAlert(set.dataset.rv === "approved" ? "Review approved. It now shows on the product page." : "Updated.", "success");
+        await loadReviews();
+      } else if (e.target.closest("[data-rv-del]") && confirm("Delete this review permanently?")) {
+        await api().storeDeleteReview(pid, rid);
+        await loadReviews();
       }
     } catch (ex) { showAlert(ex.message); }
   });

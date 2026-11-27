@@ -190,6 +190,9 @@ const FabricNowAPI = {
   adminAudit: (limit = 30) => apiRequest(`/admin/audit?limit=${limit}`),
 
   // Store: coupons, bundle discounts, testimonials, fabric requests, email list
+  storeListReviews: (status = "pending") => apiRequest(`/admin/store/reviews?status=${encodeURIComponent(status)}`),
+  storeUpdateReview: (productId, reviewId, body) => apiRequest(`/admin/store/reviews/${productId}/${reviewId}`, { method: "PUT", body }),
+  storeDeleteReview: (productId, reviewId) => apiRequest(`/admin/store/reviews/${productId}/${reviewId}`, { method: "DELETE" }),
   storeEmailStatus: () => apiRequest("/admin/store/email/status"),
   storeEmailBranding: () => apiRequest("/admin/store/email/branding"),
   storeSetEmailBranding: (body) => apiRequest("/admin/store/email/branding", { method: "PUT", body }),
